@@ -108,3 +108,6 @@ print(result["top_prediction"])
 
 ---
 
+## Disclaimer
+
+This tool is built for academic and research purposes only and should not be used as a substitute for professional clinical or medical advice.
