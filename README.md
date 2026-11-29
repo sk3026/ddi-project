@@ -1,37 +1,27 @@
-# Drug-Drug Interaction Predictor
-
-A Streamlit dashboard for predicting DrugBank drug-drug interactions using a 3-Layer Residual GCN model.
-
-## Setup
-
-Open a terminal in this folder.
-
-### Windows Git Bash
-
-```bash
-python -m venv venv
+💊 Drug-Drug Interaction (DDI) Prediction SystemA deep learning web application powered by a 3-Layer Residual Graph Convolutional Network (GCN) to predict multi-class pharmacological interactions between drug pairs directly from their molecular structures.Built with PyTorch, RDKit, and Streamlit, the model classifies interactions across 86 distinct clinical mechanisms with 95.10% validation accuracy, supporting both indexed DrugBank IDs and unseen SMILES strings.✨ Key FeaturesGraph-Based Molecular Representation: Converts SMILES strings into molecular graphs using RDKit, extracting 32-dimensional physicochemical and topological atom features (atomic number, degree, formal charge, hybridization, aromaticity, ring membership, chirality, and hydrogen counts).High-Accuracy Residual GCN: Utilizes a 3-layer residual GCN encoder with LayerNorm, GELU activations, dual mean/max graph pooling, and pairwise symmetric feature fusion ($[h_1, h_2, \vert{}h_1 - h_2\vert{}, h_1 \odot h_2]$).Interactive Streamlit Dashboard:Single Pair Analysis: Searchable DrugBank ID dropdowns or custom SMILES input, side-by-side 2D molecular structure rendering, and interactive Top-$K$ probability breakdowns.Batch CSV Screening: Upload CSV files containing drug_1 and drug_2 columns for automated high-throughput interaction screening and CSV export.Self-Contained Inference: All model weights, 86 interaction mechanism descriptions, and DrugBank ID-to-SMILES mappings are packaged inside ddi_deployment_model.pt—no external database or raw training CSV is required at runtime.🏗️ Model Architecture & PerformanceMetric / ComponentDetailsBackbone Architecture3-Layer Residual Graph Convolutional Network (GCN)Node Feature Dimension32 (One-hot + normalized atomic & topological descriptors)Graph ReadoutConcatenated Global Mean Pooling + Global Max PoolingPairwise Classifier3-Layer MLP with LayerNorm, GELU, and DropoutTarget Classes86 Multi-Class DDI Mechanisms (DrugBank Dataset)Best Validation Accuracy95.10%Inference Latency$< 15\text{ ms}$ per drug pair (CPU)📁 Project Structureddi_dashboard/
+├── ddi_deployment_model.pt   # Trained GCN weights, class labels, and DrugBank ID map
+├── ddi_predictor.py          # Standalone PyTorch + RDKit inference engine
+├── app.py                    # Streamlit interactive web dashboard
+├── requirements.txt          # Python package dependencies
+└── README.md                 # Project documentation
+🚀 Setup & Installation1. Clone or Extract the ProjectEnsure ddi_deployment_model.pt, ddi_predictor.py, app.py, and requirements.txt are located in the same project directory.2. Create & Activate a Virtual EnvironmentUsing Git Bash (Windows):python -m venv venv
 source venv/Scripts/activate
-python -m pip install -r requirements.txt
-streamlit run app.py
-```
-
-### Windows PowerShell
-
-```powershell
-python -m venv venv
+Using PowerShell (Windows):python -m venv venv
 .\venv\Scripts\Activate.ps1
+Using macOS / Linux:python3 -m venv venv
+source venv/bin/activate
+3. Install Dependenciespython -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-streamlit run app.py
-```
+🖥️ Running the DashboardStart the Streamlit web application from your activated virtual environment:streamlit run app.py
+The dashboard will automatically open in your default browser at http://localhost:8501.🧪 Example Test QueriesYou can test the system using either DrugBank IDs or raw SMILES strings:DrugBank ID Mode:Drug 1: DB06700 | Drug 2: DB00502Drug 1: DB01433 | Drug 2: DB00283Custom SMILES Mode (Unseen Molecule Test):Aspirin: CC(=O)OC1=CC=CC=C1C(=O)OWarfarin: CC(=O)CC(C1=CC=CC=C1)C2=C(O)C3=CC=CC=C3OC2=OBatch CSV Format (sample_pairs.csv):drug_1,drug_2
+DB06700,DB00502
+DB01433,DB00283
+CC(=O)OC1=CC=CC=C1C(=O)O,CC(=O)CC(C1=CC=CC=C1)C2=C(O)C3=CC=CC=C3OC2=O
+🐍 Programmatic Python UsageYou can also import DDIPredictor directly into any Python script or REST API:from ddi_predictor import DDIPredictor
 
-If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
+predictor = DDIPredictor("ddi_deployment_model.pt")
+result = predictor.predict("DB06700", "DB00502", top_k=3)
 
-## Files
-
-- `ddi_predictor.py` — model implementation (not modified)
-- `ddi_deployment_model.pt` — trained checkpoint (not modified)
-- `app.py` — Streamlit dashboard
-- `requirements.txt` — Python dependencies
-
-Keep `ddi_predictor.py`, `ddi_deployment_model.pt`, and `app.py` in the same folder.
-# ddi-project
+print("Top Prediction:", result["top_prediction"]["description"])
+print("Confidence:", f"{result['top_prediction']['confidence_percent']}%")
+⚠️ DisclaimerThis software is intended strictly for academic research and educational demonstration purposes. Predictions generated by this model should not be used as a substitute for professional medical advice, clinical judgment, or certified pharmacological screening tools.
