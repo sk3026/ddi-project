@@ -1,0 +1,6 @@
+streamlit
+torch
+rdkit
+pillow
+pandas
+plotly
